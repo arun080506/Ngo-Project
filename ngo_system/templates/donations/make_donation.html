@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Make a Donation - Hope Foundation{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold"><i class="fas fa-heart text-success me-2"></i>Make a Donation</h2>
+            <p class="text-muted">Your contribution makes a real difference</p>
+        </div>
+        
+        <!-- Quick Amount Buttons -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">Quick Select Amount</h5>
+                <div class="d-flex gap-2 flex-wrap mb-3">
+                {% for amt in quick_amounts %}
+                    <button type="button" class="btn btn-outline-success quick-amount" data-amount="{{ amt }}">
+                        ₹{{ amt }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label fw-bold fs-5">Donation Amount *</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text fw-bold text-success">₹</span>
+                            <input type="number" name="amount" id="amountInput" class="form-control form-control-lg" 
+                                   placeholder="Enter amount" min="1" step="0.01" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Donation Category *</label>
+                            <select name="category" class="form-select" id="categorySelect">
+                                <option value="general">General Fund</option>
+                                <option value="project_specific">Project Specific</option>
+                                <option value="emergency">Emergency Fund</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6" id="projectField" style="display:none">
+                            <label class="form-label fw-semibold">Select Project</label>
+                            <select name="project" class="form-select">
+                                <option value="">-- Select a Project --</option>
+                                {% for p in projects %}
+                                <option value="{{ p.id }}">{{ p.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 {% if not project_shown %}{% endif %}">
+                            <label class="form-label fw-semibold">Payment Method *</label>
+                            <select name="payment_method" class="form-select">
+                                <option value="online">Online Payment</option>
+                                <option value="upi">UPI</option>
+                                <option value="bank_transfer">Bank Transfer</option>
+                                <option value="cheque">Cheque</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Notes (Optional)</label>
+                        <textarea name="notes" class="form-control" rows="3" placeholder="Any special instructions or message..."></textarea>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input type="checkbox" name="is_anonymous" class="form-check-input" id="anonCheck">
+                            <label class="form-check-label" for="anonCheck">Make this donation anonymous</label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-success btn-lg flex-fill fw-bold">
+                            <i class="fas fa-heart me-2"></i>Complete Donation
+                        </button>
+                        <a href="{% url 'donor_dashboard' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-3" style="background:#e8f5e9;border:none">
+            <div class="card-body d-flex align-items-center gap-3">
+                <i class="fas fa-shield-alt text-success fa-2x"></i>
+                <div>
+                    <div class="fw-semibold text-success">100% Secure & Transparent</div>
+                    <div class="small text-muted">Every donation is recorded with a unique transaction ID and blockchain-style hash for tamper-proof tracking.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.quick-amount').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.getElementById('amountInput').value = this.dataset.amount;
+        document.querySelectorAll('.quick-amount').forEach(b => b.classList.remove('btn-success'));
+        this.classList.add('btn-success');
+    });
+});
+
+document.getElementById('categorySelect').addEventListener('change', function() {
+    document.getElementById('projectField').style.display = 
+        this.value === 'project_specific' ? 'block' : 'none';
+});
+</script>
+{% endblock %}
